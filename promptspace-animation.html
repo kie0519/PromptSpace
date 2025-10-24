@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动画: PromptSpace - 提示词工程学习平台</title>
+
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Inter:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Inter', sans-serif;
+            overflow: hidden;
+            background: #0A0A0F;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .animation-stage {
+            background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+            position: relative;
+        }
+
+        /* 背景粒子效果 */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(6, 182, 212, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* 玻璃拟态卡片 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* 渐变文字 */
+        .gradient-text {
+            background: linear-gradient(135deg, #06B6D4, #3B82F6, #A855F7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 脉冲动画 */
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(6, 182, 212, 0.8);
+            }
+        }
+
+        .pulse-border {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-[#0A0A0F] flex items-center justify-center min-h-screen">
+
+    <!-- 主动画画布 16:9 -->
+    <div id="stage" class="animation-stage w-full max-w-7xl aspect-[16/9] rounded-2xl shadow-2xl relative overflow-hidden p-20">
+
+        <!-- 背景粒子层 -->
+        <div id="particles-container" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- 开场：主标题 -->
+        <div id="intro-section" class="absolute inset-0 flex flex-col items-center justify-center opacity-0">
+            <h1 class="text-8xl font-bold gradient-text mb-6">PromptSpace</h1>
+            <p class="text-3xl text-slate-300 font-medium">提示词工程学习和开发平台</p>
+            <div class="mt-8 w-64 h-1 bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 rounded-full"></div>
+        </div>
+
+        <!-- 场景1：四大模块概览 -->
+        <div id="modules-section" class="absolute inset-0 p-20 opacity-0">
+            <h2 class="text-5xl font-bold text-center text-white mb-16">四大核心模块</h2>
+
+            <div class="grid grid-cols-2 gap-12">
+                <!-- PromptQuest -->
+                <div id="module-quest" class="glass-card rounded-2xl p-8 opacity-0 transform translate-x-[-100px]">
+                    <div class="flex items-center gap-4 mb-4">
+                        <svg class="w-16 h-16 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+                        </svg>
+                        <h3 class="text-3xl font-semibold text-cyan-400">PromptQuest</h3>
+                    </div>
+                    <p class="text-slate-300 text-lg mb-3">游戏化学习模块</p>
+                    <p class="text-cyan-200 text-2xl font-bold">15 个精心设计关卡</p>
+                </div>
+
+                <!-- PromptGround -->
+                <div id="module-ground" class="glass-card rounded-2xl p-8 opacity-0 transform translate-x-[100px]">
+                    <div class="flex items-center gap-4 mb-4">
+                        <svg class="w-16 h-16 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                        <h3 class="text-3xl font-semibold text-purple-400">PromptGround</h3>
+                    </div>
+                    <p class="text-slate-300 text-lg mb-3">提示词广场</p>
+                    <p class="text-purple-200 text-2xl font-bold">浏览 · 收藏 · 分享</p>
+                </div>
+
+                <!-- PromptStudio -->
+                <div id="module-studio" class="glass-card rounded-2xl p-8 opacity-0 transform translate-y-[100px]">
+                    <div class="flex items-center gap-4 mb-4">
+                        <svg class="w-16 h-16 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                        <h3 class="text-3xl font-semibold text-orange-400">PromptStudio</h3>
+                    </div>
+                    <p class="text-slate-300 text-lg mb-3">专业开发工作室</p>
+                    <p class="text-orange-200 text-2xl font-bold">编辑 · 测试 · 批处理</p>
+                </div>
+
+                <!-- PromptLearning -->
+                <div id="module-learning" class="glass-card rounded-2xl p-8 opacity-0 transform translate-y-[100px]">
+                    <div class="flex items-center gap-4 mb-4">
+                        <svg class="w-16 h-16 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                        <h3 class="text-3xl font-semibold text-emerald-400">PromptLearning</h3>
+                    </div>
+                    <p class="text-slate-300 text-lg mb-3">系统学习路径</p>
+                    <p class="text-emerald-200 text-2xl font-bold">4 大模块 · 13 章节</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 场景2：PromptQuest 详细介绍 -->
+        <div id="quest-detail" class="absolute inset-0 p-20 opacity-0">
+            <div class="flex flex-col items-center justify-center h-full">
+                <svg class="w-32 h-32 text-cyan-400 mb-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+                </svg>
+                <h2 class="text-6xl font-bold text-cyan-400 mb-6">PromptQuest</h2>
+                <p class="text-2xl text-slate-300 mb-12">通过游戏化方式学习提示词工程</p>
+
+                <!-- 进度条动画 -->
+                <div class="w-full max-w-3xl">
+                    <div class="flex justify-between mb-4">
+                        <span class="text-slate-400 text-lg">Chapter 1</span>
+                        <span class="text-slate-400 text-lg">Chapter 2</span>
+                        <span class="text-slate-400 text-lg">Chapter 3</span>
+                    </div>
+                    <div class="w-full h-8 bg-slate-700/30 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p class="text-center text-cyan-300 text-xl mt-6"><span id="level-count">0</span> / 15 关卡</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 场景3：PromptGround 详细介绍 -->
+        <div id="ground-detail" class="absolute inset-0 p-20 opacity-0">
+            <div class="flex flex-col items-center justify-center h-full">
+                <svg class="w-32 h-32 text-purple-400 mb-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                <h2 class="text-6xl font-bold text-purple-400 mb-6">PromptGround</h2>
+                <p class="text-2xl text-slate-300 mb-12">优质提示词库管理平台</p>
+
+                <!-- 标签云 -->
+                <div class="flex flex-wrap gap-4 justify-center max-w-4xl">
+                    <span class="tag px-6 py-3 glass-card rounded-full text-purple-300 text-lg opacity-0">文本生成</span>
+                    <span class="tag px-6 py-3 glass-card rounded-full text-purple-300 text-lg opacity-0">图像创作</span>
+                    <span class="tag px-6 py-3 glass-card rounded-full text-purple-300 text-lg opacity-0">视频制作</span>
+                    <span class="tag px-6 py-3 glass-card rounded-full text-purple-300 text-lg opacity-0">多模态</span>
+                    <span class="tag px-6 py-3 glass-card rounded-full text-purple-300 text-lg opacity-0">角色扮演</span>
+                    <span class="tag px-6 py-3 glass-card rounded-full text-purple-300 text-lg opacity-0">代码助手</span>
+                    <span class="tag px-6 py-3 glass-card rounded-full text-purple-300 text-lg opacity-0">创意写作</span>
+                    <span class="tag px-6 py-3 glass-card rounded-full text-purple-300 text-lg opacity-0">数据分析</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 场景4：PromptStudio 详细介绍 -->
+        <div id="studio-detail" class="absolute inset-0 p-20 opacity-0">
+            <div class="flex flex-col items-center justify-center h-full">
+                <svg class="w-32 h-32 text-orange-400 mb-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                </svg>
+                <h2 class="text-6xl font-bold text-orange-400 mb-6">PromptStudio</h2>
+                <p class="text-2xl text-slate-300 mb-12">专业提示词开发环境</p>
+
+                <!-- 代码编辑器模拟 -->
+                <div class="glass-card rounded-xl p-8 w-full max-w-4xl">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        <span class="ml-4 text-slate-400 text-sm">prompt-editor.txt</span>
+                    </div>
+                    <code class="text-slate-300 text-lg block mb-2">你是一个专业的 <span class="text-orange-400">{{角色名称}}</span></code>
+                    <code class="text-slate-300 text-lg block mb-2">请帮我 <span class="text-orange-400">{{任务描述}}</span></code>
+                    <code class="text-slate-300 text-lg block">输出格式: <span class="text-orange-400">{{输出格式}}</span></code>
+                    <div class="mt-6 flex gap-4">
+                        <span class="px-4 py-2 bg-orange-500/20 text-orange-300 rounded-lg text-sm">流式输出</span>
+                        <span class="px-4 py-2 bg-orange-500/20 text-orange-300 rounded-lg text-sm">批量处理</span>
+                        <span class="px-4 py-2 bg-orange-500/20 text-orange-300 rounded-lg text-sm">GLM-4 API</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 场景5：PromptLearning 详细介绍 -->
+        <div id="learning-detail" class="absolute inset-0 p-20 opacity-0">
+            <div class="flex flex-col items-center justify-center h-full">
+                <svg class="w-32 h-32 text-emerald-400 mb-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                <h2 class="text-6xl font-bold text-emerald-400 mb-6">PromptLearning</h2>
+                <p class="text-2xl text-slate-300 mb-12">结构化的提示词工程学习路径</p>
+
+                <!-- 知识树 -->
+                <div class="relative w-full max-w-3xl h-64">
+                    <svg id="knowledge-tree" class="w-full h-full" viewBox="0 0 800 300">
+                        <!-- 树干 -->
+                        <rect id="trunk" x="380" y="200" width="40" height="100" fill="#10B981" opacity="0"/>
+
+                        <!-- 分支 -->
+                        <line id="branch1" x1="400" y1="200" x2="200" y2="100" stroke="#10B981" stroke-width="6" opacity="0"/>
+                        <line id="branch2" x1="400" y1="200" x2="350" y2="120" stroke="#10B981" stroke-width="6" opacity="0"/>
+                        <line id="branch3" x1="400" y1="200" x2="450" y2="120" stroke="#10B981" stroke-width="6" opacity="0"/>
+                        <line id="branch4" x1="400" y1="200" x2="600" y2="100" stroke="#10B981" stroke-width="6" opacity="0"/>
+
+                        <!-- 叶子（知识点） -->
+                        <circle class="leaf" cx="200" cy="100" r="20" fill="#34D399" opacity="0"/>
+                        <text x="200" y="70" text-anchor="middle" fill="#F8FAFC" class="text-sm">基础</text>
+
+                        <circle class="leaf" cx="350" cy="120" r="20" fill="#34D399" opacity="0"/>
+                        <text x="350" y="90" text-anchor="middle" fill="#F8FAFC" class="text-sm">技巧</text>
+
+                        <circle class="leaf" cx="450" cy="120" r="20" fill="#34D399" opacity="0"/>
+                        <text x="450" y="90" text-anchor="middle" fill="#F8FAFC" class="text-sm">CoT</text>
+
+                        <circle class="leaf" cx="600" cy="100" r="20" fill="#34D399" opacity="0"/>
+                        <text x="600" y="70" text-anchor="middle" fill="#F8FAFC" class="text-sm">框架</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 场景6：技术栈展示 -->
+        <div id="tech-stack" class="absolute inset-0 p-20 opacity-0">
+            <div class="flex flex-col items-center justify-center h-full">
+                <h2 class="text-5xl font-bold text-white mb-16">强大的技术栈</h2>
+
+                <div class="grid grid-cols-4 gap-8">
+                    <div class="tech-item glass-card rounded-2xl p-8 flex flex-col items-center opacity-0">
+                        <svg class="w-20 h-20 text-cyan-400 mb-4" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/>
+                        </svg>
+                        <p class="text-white text-xl font-semibold">React 19</p>
+                    </div>
+
+                    <div class="tech-item glass-card rounded-2xl p-8 flex flex-col items-center opacity-0">
+                        <svg class="w-20 h-20 text-blue-400 mb-4" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12.001 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C13.666 10.618 15.027 12 18.001 12c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C16.337 6.182 14.976 4.8 12.001 4.8zm-6 7.2c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624 1.177 1.194 2.538 2.576 5.512 2.576 3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C10.337 13.382 8.976 12 6.001 12z"/>
+                        </svg>
+                        <p class="text-white text-xl font-semibold">Tailwind</p>
+                    </div>
+
+                    <div class="tech-item glass-card rounded-2xl p-8 flex flex-col items-center opacity-0">
+                        <svg class="w-20 h-20 text-purple-400 mb-4" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.5 9.51a4.22 4.22 0 01-1.91-1.34A5.77 5.77 0 0015 4a4.72 4.72 0 00-5.5 0 5.77 5.77 0 00-1.59 4.17 4.22 4.22 0 01-1.91 1.34 4.72 4.72 0 00-2.5 4.26 4.72 4.72 0 002.5 4.26 4.22 4.22 0 011.91 1.34A5.77 5.77 0 009.5 23a4.72 4.72 0 005.5 0 5.77 5.77 0 001.59-4.17 4.22 4.22 0 011.91-1.34 4.72 4.72 0 002.5-4.26 4.72 4.72 0 00-2.5-4.26z"/>
+                        </svg>
+                        <p class="text-white text-xl font-semibold">Zustand</p>
+                    </div>
+
+                    <div class="tech-item glass-card rounded-2xl p-8 flex flex-col items-center opacity-0">
+                        <div class="w-20 h-20 mb-4 flex items-center justify-center">
+                            <span class="text-5xl font-bold text-emerald-400">AI</span>
+                        </div>
+                        <p class="text-white text-xl font-semibold">GLM-4 API</p>
+                    </div>
+                </div>
+
+                <div class="mt-16 glass-card rounded-2xl px-12 py-6 pulse-border">
+                    <p class="text-3xl font-bold gradient-text">开始你的提示词工程之旅</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 字幕区（底部中心，固定位置） -->
+        <div id="subtitles" class="absolute bottom-10 left-1/2 -translate-x-1/2 w-4/5 max-w-5xl p-6 rounded-xl text-center backdrop-blur-md bg-black/30 opacity-0">
+            <p id="subtitle-cn" class="text-white text-2xl font-medium mb-2"></p>
+            <p id="subtitle-en" class="text-slate-300 text-base"></p>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            // 生成背景粒子
+            const particlesContainer = document.getElementById('particles-container');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particlesContainer.appendChild(particle);
+
+                // 随机浮动动画
+                gsap.to(particle, {
+                    x: (Math.random() - 0.5) * 200,
+                    y: (Math.random() - 0.5) * 200,
+                    duration: 10 + Math.random() * 10,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'sine.inOut'
+                });
+            }
+
+            // ==================== 主动画时间线 ====================
+            const tl = gsap.timeline();
+
+            // 字幕更新函数
+            function updateSubtitle(cn, en) {
+                gsap.to('#subtitles', { opacity: 1, duration: 0.5 });
+                document.getElementById('subtitle-cn').innerText = cn;
+                document.getElementById('subtitle-en').innerText = en;
+            }
+
+            function hideSubtitle() {
+                gsap.to('#subtitles', { opacity: 0, duration: 0.3 });
+            }
+
+            // ========== 场景0: 开场 (0-8s) ==========
+            tl.to('#intro-section', {
+                opacity: 1,
+                duration: 1,
+                ease: 'power2.out'
+            });
+
+            tl.call(() => {
+                updateSubtitle(
+                    'PromptSpace - 一站式提示词工程学习和开发平台',
+                    'Your One-Stop Platform for Prompt Engineering Learning and Development'
+                );
+            }, [], ">-0.5");
+
+            tl.to('#intro-section h1', {
+                scale: 1.05,
+                duration: 0.5,
+                yoyo: true,
+                repeat: 1,
+                ease: 'power1.inOut'
+            }, "+=1");
+
+            // 开场结束，淡出
+            tl.to('#intro-section', {
+                opacity: 0,
+                duration: 0.8
+            }, "+=2");
+
+            tl.call(hideSubtitle, [], ">");
+
+            // ========== 场景1: 四大模块概览 (8-20s) ==========
+            tl.to('#modules-section', {
+                opacity: 1,
+                duration: 0.8
+            }, "+=0.2");
+
+            tl.call(() => {
+                updateSubtitle(
+                    '四大核心模块，满足你从学习到开发的所有需求',
+                    'Four Core Modules - From Learning to Professional Development'
+                );
+            }, [], "<");
+
+            // 四个模块卡片依次入场
+            tl.to('#module-quest', {
+                opacity: 1,
+                x: 0,
+                duration: 0.6,
+                ease: 'back.out(1.4)'
+            }, "+=0.5");
+
+            tl.to('#module-ground', {
+                opacity: 1,
+                x: 0,
+                duration: 0.6,
+                ease: 'back.out(1.4)'
+            }, "-=0.4");
+
+            tl.to('#module-studio', {
+                opacity: 1,
+                y: 0,
+                duration: 0.6,
+                ease: 'back.out(1.4)'
+            }, "-=0.4");
+
+            tl.to('#module-learning', {
+                opacity: 1,
+                y: 0,
+                duration: 0.6,
+                ease: 'back.out(1.4)'
+            }, "-=0.4");
+
+            // 模块概览停留
+            tl.to({}, { duration: 2 });
+
+            // 淡出
+            tl.to('#modules-section', {
+                opacity: 0,
+                duration: 0.8
+            });
+
+            tl.call(hideSubtitle, []);
+
+            // ========== 场景2: PromptQuest (20-32s) ==========
+            tl.to('#quest-detail', {
+                opacity: 1,
+                duration: 0.8
+            }, "+=0.2");
+
+            tl.call(() => {
+                updateSubtitle(
+                    'PromptQuest - 通过15个精心设计的关卡，游戏化学习提示词技巧',
+                    'PromptQuest - Gamified Learning with 15 Carefully Designed Levels'
+                );
+            }, [], "<");
+
+            // 进度条填充动画
+            tl.to('#progress-bar', {
+                width: '100%',
+                duration: 3,
+                ease: 'power2.inOut',
+                onUpdate: function() {
+                    const progress = Math.floor(this.progress() * 15);
+                    document.getElementById('level-count').innerText = progress;
+                }
+            }, "+=0.5");
+
+            // 停留
+            tl.to({}, { duration: 1.5 });
+
+            // 淡出
+            tl.to('#quest-detail', {
+                opacity: 0,
+                duration: 0.8
+            });
+
+            tl.call(hideSubtitle, []);
+
+            // ========== 场景3: PromptGround (32-44s) ==========
+            tl.to('#ground-detail', {
+                opacity: 1,
+                duration: 0.8
+            }, "+=0.2");
+
+            tl.call(() => {
+                updateSubtitle(
+                    'PromptGround - 浏览、收藏、分享优质提示词模板',
+                    'PromptGround - Browse, Collect and Share Quality Prompt Templates'
+                );
+            }, [], "<");
+
+            // 标签云依次出现
+            const tags = document.querySelectorAll('.tag');
+            tags.forEach((tag, index) => {
+                tl.to(tag, {
+                    opacity: 1,
+                    y: -10,
+                    duration: 0.4,
+                    ease: 'back.out(2)'
+                }, `-=${index === 0 ? 0 : 0.25}`);
+            });
+
+            // 停留
+            tl.to({}, { duration: 2 });
+
+            // 淡出
+            tl.to('#ground-detail', {
+                opacity: 0,
+                duration: 0.8
+            });
+
+            tl.call(hideSubtitle, []);
+
+            // ========== 场景4: PromptStudio (44-56s) ==========
+            tl.to('#studio-detail', {
+                opacity: 1,
+                duration: 0.8
+            }, "+=0.2");
+
+            tl.call(() => {
+                updateSubtitle(
+                    'PromptStudio - 专业开发环境，支持编辑、测试和批量处理',
+                    'PromptStudio - Professional IDE for Editing, Testing and Batch Processing'
+                );
+            }, [], "<");
+
+            // 代码高亮动画
+            tl.to('#studio-detail code', {
+                opacity: 1,
+                x: 5,
+                duration: 0.6,
+                stagger: 0.3,
+                ease: 'power1.out'
+            }, "+=0.5");
+
+            // 停留
+            tl.to({}, { duration: 2 });
+
+            // 淡出
+            tl.to('#studio-detail', {
+                opacity: 0,
+                duration: 0.8
+            });
+
+            tl.call(hideSubtitle, []);
+
+            // ========== 场景5: PromptLearning (56-68s) ==========
+            tl.to('#learning-detail', {
+                opacity: 1,
+                duration: 0.8
+            }, "+=0.2");
+
+            tl.call(() => {
+                updateSubtitle(
+                    'PromptLearning - 结构化学习路径，从基础到框架全面掌握',
+                    'PromptLearning - Structured Learning Path from Basics to Frameworks'
+                );
+            }, [], "<");
+
+            // 知识树生长动画
+            tl.to('#trunk', { opacity: 1, duration: 0.5 }, "+=0.5");
+            tl.to('#branch1', { opacity: 1, duration: 0.4 }, "-=0.2");
+            tl.to('#branch2', { opacity: 1, duration: 0.4 }, "-=0.3");
+            tl.to('#branch3', { opacity: 1, duration: 0.4 }, "-=0.3");
+            tl.to('#branch4', { opacity: 1, duration: 0.4 }, "-=0.3");
+
+            const leaves = document.querySelectorAll('.leaf');
+            leaves.forEach((leaf, index) => {
+                tl.to(leaf, {
+                    opacity: 1,
+                    scale: 1.2,
+                    duration: 0.5,
+                    ease: 'elastic.out(1, 0.5)'
+                }, `-=${index === 0 ? 0.2 : 0.15}`);
+            });
+
+            // 停留
+            tl.to({}, { duration: 2 });
+
+            // 淡出
+            tl.to('#learning-detail', {
+                opacity: 0,
+                duration: 0.8
+            });
+
+            tl.call(hideSubtitle, []);
+
+            // ========== 场景6: 技术栈 (68-75s) ==========
+            tl.to('#tech-stack', {
+                opacity: 1,
+                duration: 0.8
+            }, "+=0.2");
+
+            tl.call(() => {
+                updateSubtitle(
+                    '基于 React 19 + GLM-4 API，打造现代化的学习体验',
+                    'Built with React 19 + GLM-4 API for Modern Learning Experience'
+                );
+            }, [], "<");
+
+            // 技术栈图标依次出现
+            const techItems = document.querySelectorAll('.tech-item');
+            techItems.forEach((item, index) => {
+                tl.to(item, {
+                    opacity: 1,
+                    scale: 1,
+                    y: -10,
+                    duration: 0.5,
+                    ease: 'back.out(2)'
+                }, `-=${index === 0 ? 0 : 0.3}`);
+            });
+
+            // 停留并显示 CTA
+            tl.to({}, { duration: 3 });
+
+            // ========== 结束循环（可选） ==========
+            // 如果需要循环播放，可以添加：
+            // tl.to('#tech-stack', { opacity: 0, duration: 1 }, "+=2");
+            // tl.call(hideSubtitle, []);
+            // tl.call(() => { tl.restart(); }, [], "+=0.5");
+        });
+    </script>
+</body>
+</html>
