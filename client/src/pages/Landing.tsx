@@ -8,7 +8,7 @@ import {
   Zap,
   Database,
   ArrowRight,
-  Github,
+  Github as GithubIcon,
   GraduationCap,
 } from 'lucide-react';
 
@@ -159,12 +159,12 @@ export function Landing() {
         </div>
         <div className="flex items-center gap-6">
           <a
-            href="https://github.com"
+            href="https://github.com/kie0519/PromptSpace"
             target="_blank"
             rel="noopener noreferrer"
             className="text-gray-400 hover:text-white transition-colors"
           >
-            <Github className="w-6 h-6" />
+            <GithubIcon className="w-6 h-6" />
           </a>
         </div>
       </nav>
@@ -198,13 +198,6 @@ export function Landing() {
             >
               浏览提示词
             </button>
-          </div>
-        </div>
-
-        {/* 滚动提示 */}
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
-          <div className="w-6 h-10 border-2 border-gray-600 rounded-full flex justify-center">
-            <div className="w-1 h-3 bg-cyan-400 rounded-full mt-2 animate-pulse" />
           </div>
         </div>
       </section>

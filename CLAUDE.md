@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 此文件为 Claude Code (claude.ai/code) 在此代码库中工作时提供指导。
 
 ## 项目概览
@@ -105,6 +107,8 @@ client/src/
 
 ## 开发命令
 
+所有命令需要在 `client/` 目录下执行：
+
 ### 运行开发服务器
 ```bash
 cd client
@@ -117,13 +121,23 @@ npm run dev
 cd client
 npm run build
 ```
-输出到 `client/dist/`
+- 先执行 TypeScript 编译检查 (`tsc -b`)
+- 然后使用 Vite 构建
+- 输出到 `client/dist/`
+
+### 预览生产构建
+```bash
+cd client
+npm run preview
+```
+在本地预览生产构建结果
 
 ### 代码检查
 ```bash
 cd client
 npm run lint
 ```
+运行 ESLint 检查代码质量
 
 ## 模块详解
 
@@ -588,3 +602,31 @@ const { collapsed } = useSidebarStore();
 - **GSAP**: 仅用于 Landing 页面的滚动动画
 - **Framer Motion**: 用于全局页面过渡和组件动画
 - **Zustand**: 所有状态管理，配合 `persist` 中间件使用
+
+## Git 工作流
+
+### 仓库信息
+- **远程仓库**: https://github.com/kie0519/PromptSpace.git
+- **主分支**: main
+- **开发环境**: Windows（注意路径格式）
+
+### 常用 Git 命令
+```bash
+# 查看状态
+git status
+
+# 提交更改
+git add .
+git commit -m "描述更改"
+
+# 推送到远程
+git push origin main
+
+# 拉取最新代码
+git pull origin main
+```
+
+### 提交规范
+- 使用清晰的中文或英文描述更改
+- 对于重大功能更新，说明具体模块和功能点
+- 避免提交 `node_modules/` 和 `dist/` 目录（已在 .gitignore 中配置）
